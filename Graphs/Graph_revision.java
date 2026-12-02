@@ -52,6 +52,38 @@ public class Graph_revision {
         }
     }
 
+    public static boolean CycleDFS(ArrayList<Edge> graph[],int V){
+        boolean vis[]=new boolean[V];
+        for(int i=0;i<vis.length;i++){
+            if(!vis[i]){
+                if(isCycleDFSUtil(graph, i, -1, vis)){
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public static boolean isCycleDFSUtil(ArrayList<Edge> graph[],int curr,int par,boolean vis[]){
+        //mark the curr as true.
+        vis[curr]=true;
+        
+        //check the condition for being cycle.
+        for(int i=0;i<graph[curr].size();i++){
+            Edge e=graph[curr].get(i);
+            if(vis[e.dest] && e.dest==par){
+                continue;
+            }else if(vis[e.dest] && e.dest!=par){
+                return true;
+            }else if(!vis[e.dest]){
+                //normal DFS
+                if(isCycleDFSUtil(graph, e.dest, curr, vis)){
+                    return true;
+                }
+            }
+        }return false;
+    }
+
     public static void main(String args[]){
         int V=7;
         ArrayList<Edge> graph[]=new ArrayList[V];
@@ -86,6 +118,7 @@ public class Graph_revision {
         // BFS(graph, 0, V);
         
 
-        dfsUtil(graph, 0,new boolean[7]);
+        // dfsUtil(graph, 0,new boolean[7]);
+        System.out.println(CycleDFS(graph, 7));
     }
 }
