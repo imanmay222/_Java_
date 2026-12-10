@@ -1,57 +1,64 @@
 class Solution {
-
-    //Overall  : check simulataneously that if the graph is cyclic or not , alogn with insert the last non-dependency element into stack ,if not cycle pop the elements and get the result, if cyclic thn return empty array.
-    public boolean dfs(List<Integer> graph[],boolean vis[],Stack<Integer> st,boolean stack[],int curr){
-        //push the element when there is no more dependency of that.
+    Stack<Integer> st=new Stack<>();
+    public boolean topological(List<Integer> graph[],int curr,boolean vis[],boolean stack[]){
         vis[curr]=true;
         stack[curr]=true;
+
+        //traverse the neighbour.
         for(int i=0;i<graph[curr].size();i++){
             int neigh=graph[curr].get(i);
             if(stack[neigh]){
-                return true; //cycle exists
-            }
-            if(!vis[neigh] && dfs(graph,vis,st,stack,neigh)){
+                return true; //cycle so topological not possible.
+            }else if(!vis[neigh] && topological(graph,neigh,vis,stack)){
                 return true;
             }
         }
 
-        //push the element in the stack, as this element is last which doesn't has any dependency.
-        st.push(curr);
+        st.push(curr); //push at the end when no neigh is present.
         stack[curr]=false;
-        return false;
+        return false; //no cycle present.
+
     }
     public int[] findOrder(int numCourses, int[][] prerequisites) {
-        //first convert it into Adjancancy list.
-        List<Integer> graph[]=new ArrayList[numCourses];
+        //topological sorting . we will use dfs with stack concept to find the topological answer.
 
-        for(int i=0;i<graph.length;i++){
+        //push into the stack when there is no neighbouring element found. 
+
+        //atlast pop the stack to get the answer.
+
+        List<Integer> graph[]=new ArrayList[numCourses];
+        for(int i=0;i<numCourses;i++){
             graph[i]=new ArrayList<>();
         }
+
+        //convert the edge into Adjancecny list.
         for(int i=0;i<prerequisites.length;i++){
-            int pre=prerequisites[i][1];
-            int course=prerequisites[i][0];
-            graph[pre].add(course);
+            int a=prerequisites[i][0];
+            int b=prerequisites[i][1];
+
+            graph[b].add(a);
         }
 
-        //use DFS based topological sorting. //use stack
-        
         boolean vis[]=new boolean[numCourses];
-        Stack<Integer> st=new Stack<>();
-        //check for connected components
+        boolean stack[]=new boolean[numCourses];
+
+        //connected components
+        int ans1[]=new int[0];
         for(int i=0;i<numCourses;i++){
             if(!vis[i]){
-                if(dfs(graph,vis,st,new boolean[numCourses],i)){
-                    return new int[0];
+                if(topological(graph,i,vis,stack)){
+                    return ans1; //returning empty array as cycle exists.
                 }
             }
         }
 
-        int res[]=new int[numCourses];
-        //pop the element from stack to get the order (Topological Sort).
+        //no cycle--> return the correct order.
+        int ans[]=new int[st.size()];
         int k=0;
         while(!st.isEmpty()){
-            res[k++]=st.pop();
+            ans[k++]=st.pop();
         }
-        return res;
+
+        return ans;
     }
 }
