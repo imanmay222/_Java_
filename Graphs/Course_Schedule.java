@@ -1,55 +1,48 @@
 class Solution {
-    class Edge{
-        int src,dest;
-        public Edge(int src,int dest){
-            this.src=src;
-            this.dest=dest;
-        }
-    }
-
-    public boolean dfs(List<Edge> graph[],boolean stack[],boolean vis[],int curr){
-        stack[curr]=true;
+    public boolean hasCycle(List<Integer> graph[],int curr,boolean vis[],boolean stack[]){
         vis[curr]=true;
+        stack[curr]=true; 
 
+        //traverse the neighbours
         for(int i=0;i<graph[curr].size();i++){
-            //visiting the neighbouring element
-            Edge e=graph[curr].get(i);
-            if(stack[e.dest]){
-                return true;
-            }
+            int neigh=graph[curr].get(i);
 
-            if(!vis[e.dest] && dfs(graph,stack,vis,e.dest)){
+            if(stack[neigh]){
+                //if present in stack already then definitely a cycle 
+                return true;
+            } if(!vis[neigh] && hasCycle(graph,neigh,vis,stack)){
                 return true;
             }
         }
 
-            //backtrack
-            stack[curr]=false;
-            return false;
+        stack[curr]=false;
+        return false;
     }
-    
     public boolean canFinish(int numCourses, int[][] prerequisites) {
-        List<Edge> graph[]=new ArrayList[numCourses];
-        for(int i=0;i<graph.length;i++){
+        //first convert into adjancency list.
+
+        List<Integer> graph[]=new ArrayList[numCourses];
+        for(int i=0;i<numCourses;i++){
             graph[i]=new ArrayList<>();
         }
+
+        //convert the edge into Adjancecny list.
         for(int i=0;i<prerequisites.length;i++){
-            Edge e=new Edge(prerequisites[i][1],prerequisites[i][0]);
-            graph[prerequisites[i][1]].add(e);
+            int a=prerequisites[i][0];
+            int b=prerequisites[i][1];
+
+            graph[b].add(a);
         }
 
-        //Array List created. 
-        //now check whether the graph is cyclic or not. (for directed graph)
         boolean vis[]=new boolean[numCourses];
         boolean stack[]=new boolean[numCourses];
+
         for(int i=0;i<numCourses;i++){
             if(!vis[i]){
-                if(dfs(graph,stack,vis,i)){
-                    //hence cycle exists can't take the course
-                    return false;
+                if(hasCycle(graph,i,vis,stack)){
+                    return false; //n ot able to take as cycle exisits.
                 }
             }
-        }
-        return true;
+        }return true; // able to take the course as no cycle exists.
     }
 }
