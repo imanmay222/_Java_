@@ -1,6 +1,6 @@
 class Solution {
     public int fibbo(int n,int dp[]){
-        //base case
+        //base case.
         if(n==0 || n==1){
             return dp[n];
         }
